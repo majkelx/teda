@@ -37,7 +37,7 @@ HELP_TEXT = """
 <ul>
 <li><b>Zoom toolbar</b>: ×4, ×2, Home, ½, ¼ buttons</li>
 <li><b>Panning mode</b> (default): Click and drag to pan the image</li>
-<li><b>Zoom view</b>: Shows magnified region around cursor</li>
+<li><b>Zoom view</b>: Choose 2×, 3×, 4× (default), 8× or 16× magnification around the cursor, relative to the main view</li>
 <li><b>Full view</b>: Shows entire image with viewport rectangle</li>
 </ul>
 
