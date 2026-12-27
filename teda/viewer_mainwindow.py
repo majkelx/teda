@@ -315,6 +315,10 @@ class MainWindow(QMainWindow):
         if self.tedaCommandLine.ignoreSettings:
             return
         settings = QSettings()
+        selector = self.zoom_view_widget.magnification
+        index = selector.findData(settings.value("ZoomView/magnification", selector.currentData(), type=int))
+        if index >= 0:
+            selector.setCurrentIndex(index)
         settings.beginGroup("WCS")
         self.wcsSexAct.setChecked(bool(settings.value("sexagesimal", True)))
         self.wcsGridAct.setChecked(bool(settings.value("grid", False)))
@@ -330,6 +334,7 @@ class MainWindow(QMainWindow):
         if self.tedaCommandLine.ignoreSettings:
             return
         settings = QSettings()
+        settings.setValue("ZoomView/magnification", self.zoom_view_widget.magnification.currentData())
         settings.beginGroup("WCS")
         settings.setValue("sexagesimal", self.wcsSexAct.isChecked())
         settings.setValue("grid", self.wcsGridAct.isChecked())
@@ -974,6 +979,7 @@ class MainWindow(QMainWindow):
         self.zoom_view_widget = ZoomViewWidget(self.fits_image)
         self.zoom_view_widget.fits_image.set_scale_model(self.scales_model)
         self.zoom_view_widget.fits_image.set_cmap_model(self.cmaps)
+        self.zoom_view_widget.viewportChanged.connect(self.syncShapesToZoomView)
         dock.setWidget(self.zoom_view_widget)
         self.addDockWidget(Qt.TopDockWidgetArea, dock)
         self.viewMenu.addAction(dock.toggleViewAction())
@@ -1057,15 +1063,7 @@ class MainWindow(QMainWindow):
         # Update zoom widget IMMEDIATELY - user needs instant visual feedback
         # (Optimization is in the zoom widget itself using draw_idle() instead of draw())
         if change.new is not None:
-            self.zoom_view_widget.setXYofZoom(
-                self.fits_image,
-                self.current_x_coord,
-                self.current_y_coord,
-                self.fits_image.zoom
-            )
-            # BUG FIX #4: Re-sync shapes after zoom viewport moves
-            # Otherwise shapes disappear or show wrong region when mouse moves
-            self.syncShapesToZoomView()
+            self.zoom_view_widget.setZoomCenter(self.current_x_coord, self.current_y_coord)
 
         # DEBOUNCED updates (non-critical operations - 50ms delay)
         if change.new is not None:
@@ -1093,6 +1091,7 @@ class MainWindow(QMainWindow):
         if change.new is not None:
             changed = True
         if changed:
+            self.zoom_view_widget.refreshZoom()
             self.full_view_widget.updateMiniatureShape(self.fits_image.viewX,self.fits_image.viewY,self.fits_image.viewW,self.fits_image.viewH)
 
     def onShapesChanged(self, change):
